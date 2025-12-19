@@ -125,7 +125,6 @@
 </main>
 
 <script>
-  // بيانات الطالب من الرابط أو localStorage
   const params = new URLSearchParams(location.search);
   const nameFromUrl = params.get("name");
   const clsFromUrl  = params.get("cls");
@@ -136,73 +135,76 @@
   document.getElementById("who").textContent = "👤 الطالب: " + studentName;
   document.getElementById("cls").textContent = "🏫 الشعبة: " + studentClass;
 
-  // أسئلة المفردات – مرادفات، أضداد، جمع، مفرد، استخدام
+  // =========================
+  // 💡 مصفوفة الأسئلة بعد التصحيح
+  // =========================
   const EXAM = [
-    {id:1, skill:"مفردات – مرادف", q:"ما مرادف كلمة «يُنَظِّم» في جملة: «يُنَظِّم الطالبُ وقتَهُ»؟",
+    {id:1, skill:"مرادف", q:"ما مرادف كلمة «يُنَظِّم» في جملة: «يُنَظِّم الطالبُ وقتَهُ»؟",
       choices:["يُبَدِّد","يُرَتِّب","يُهْمِل","يُؤَجِّل"], ans:1},
-    {id:2, skill:"مفردات – ضد", q:"ما ضد كلمة «النَّشِيط»؟",
+    {id:2, skill:"ضد", q:"ما ضد كلمة «النَّشِيط»؟",
       choices:["البارد","الضعيف","الكسول","القوي"], ans:2},
-    {id:3, skill:"مفردات – مرادف", q:"ما مرادف كلمة «يُدَوِّن» في جملة: «يُدَوِّنُ الطالبُ ملاحظاتِه»؟",
+    {id:3, skill:"مرادف", q:"ما مرادف كلمة «يُدَوِّن»؟",
       choices:["يَنْسَى","يَكْتُب","يَمْسَح","يُغْلِق"], ans:1},
-    {id:4, skill:"مفردات – جمع", q:"ما جمع كلمة «مِفْتَاح»؟",
+    {id:4, skill:"جمع", q:"ما جمع كلمة «مِفْتَاح»؟",
       choices:["مَفَاتِيح","مَفَاتِح","مَفَاتِيحَان","مُفْتُوح"], ans:0},
-    {id:5, skill:"مفردات – مفرد", q:"ما مفرد كلمة «المَعارِف»؟",
-      choices:["مَعْرُوف","مَعْرِفَة","مُعَرَّف","عَارِف"], ans:1},
-    {id:6, skill:"مفردات – ضد", q:"ما ضد كلمة «يُكَافِئ» في جملة: «يُكَافِئُ المعلمُ الطالبَ المُجْتَهِد»؟",
+    {id:5, skill:"مفرد", q:"ما مفرد كلمة «المعارف»؟",
+      choices:["معروف","معرفة","معرّف","عارف"], ans:1},
+
+    {id:6, skill:"ضد", q:"ما ضد كلمة «يُكَافِئ»؟",
       choices:["يُعَاقِب","يُكَسِر","يُبْعِد","يَنْصَح"], ans:0},
-    {id:7, skill:"مفردات – مرادف", q:"ما مرادف كلمة «يَسْتَفِيدُ» في جملة: «يستفيدُ الطالب من التدريب اليومي»؟",
-      choices:["يَخْسَر","يَضِيق","يَنْتَفِع","يَتَأَخَّر"], ans:2},
-    {id:8, skill:"مفردات – ضد", q:"ما ضد كلمة «يُقَرِّب»؟",
-      choices:["يَسْحَب","يُبْعِد","يَدْفَع","يَحْفِر"], ans:1},
-    {id:9, skill:"مفردات – استخدام في السياق", q:"أي جملة يستخدم فيها لفظ «ثَمَرَة» استخدامًا مجازيًا (غير حقيقي)؟",
+
+    {id:7, skill:"مرادف", q:"ما مرادف كلمة «يستفيد»؟",
+      choices:["يخسر","يضيق","ينتفع","يتأخر"], ans:2},
+    {id:8, skill:"ضد", q:"ما ضد كلمة «يُقَرِّب»؟",
+      choices:["يسحب","يُبعِد","يدفع","يحفر"], ans:1},
+    {id:9, skill:"سياق", q:"استخدام مجازي لكلمة «ثمرة» في أي جملة؟",
       choices:[
-        "قَطَفَ الفلّاحُ ثَمَرَةَ التُّفَّاح من الشجرة.",
-        "تَذَوَّقْتُ ثَمَرَةَ الرُّمَّانِ في الحديقة.",
-        "التفوقُ ثَمَرَةُ الجِدِّ والاجتهاد.",
-        "سَقَى المزارعُ ثَمَرَةَ النَّخْلِ."
+        "قطف ثمرة التفاح.",
+        "تذوقت ثمرة الرمان.",
+        "التفوق ثمرة الجد والاجتهاد.",
+        "سقى ثمرة النخل."
       ], ans:2},
-    {id:10, skill:"مفردات – مرادف", q:"ما مرادف كلمة «يُشَجِّع» في جملة: «يُشَجِّعُ المعلمُ طلابَهُ على القراءة»؟",
-      choices:["يَمْنَع","يَحُثُّ","يَنْسَى","يُغْلِق"], ans:1},
-    {id:11, skill:"مفردات – ضد", q:"ما ضد كلمة «قَوِيّة» في جملة: «لديه حُجَّةٌ قوية»؟",
-      choices:["صَادِقَة","ضَعِيفَة","مُهِمَّة","قَدِيمَة"], ans:1},
-    {id:12, skill:"مفردات – جمع", q:"ما جمع كلمة «طالب»؟",
-      choices:["طَالِبُون","طَالِبَات","طُلَّاب","طَالِبِين"], ans:2},
-    {id:13, skill:"مفردات – اختيار الأنسب", q:"اختر الكلمة الأنسب مكان الفراغ: «القراءةُ _____ العقولَ بالمعرفة.»",
-      choices:["تُغَذِّي","تَكْسِر","تُتْعِب","تُغْلِق"], ans:0},
-    {id:14, skill:"مفردات – مرادف", q:"ما مرادف كلمة «يُرَتِّب» في جملة: «يرتبُ المعلمُ أوراقَ الإجابات»؟",
-      choices:["يَرْمِي","يَنْثُر","يُنَظِّم","يَطْوِي"], ans:2},
-    {id:15, skill:"مفردات – ضد", q:"ما ضد كلمة «التَّقْصِير»؟",
-      choices:["الإِهْمَال","النَّشاط","الالتزامُ والإتْقَان","السُّرْعَة"], ans:2}
+
+    {id:10, skill:"مرادف", q:"مرادف «يشجع»؟",
+      choices:["يمنع","يحُثّ","ينسى","يغلق"], ans:1},
+
+    {id:11, skill:"ضد", q:"ضد كلمة «قوية» في جملة «حجة قوية»؟",
+      choices:["صادقة","ضعيفة","مهمة","قديمة"], ans:1},
+
+    {id:12, skill:"جمع", q:"جمع كلمة «طالب»؟",
+      choices:["طالبون","طالبات","طُلّاب","طالبين"], ans:2},
+    {id:13, skill:"اختيار الأنسب", q:"القراءةُ _____ العقولَ بالمعرفة.",
+      choices:["تُغذّي","تكسر","تتعب","تغلق"], ans:0},
+    {id:14, skill:"مرادف", q:"مرادف «يرتب»؟",
+      choices:["يرمي","ينثر","يُنَظّم","يطوي"], ans:2},
+    {id:15, skill:"ضد", q:"ضد «التقصير»؟",
+      choices:["الإهمال","النشاط","الالتزام والإتقان","السرعة"], ans:2}
   ];
 
-  const examArea   = document.getElementById("examArea");
-  const questionsWrap = document.getElementById("questions");
-  const timerEl    = document.getElementById("timer");
-  const answeredEl = document.getElementById("answered");
-  const bar        = document.getElementById("bar");
-  const resultBox  = document.getElementById("resultBox");
-  const startBtn   = document.getElementById("startBtn");
+  const examArea=document.getElementById("examArea");
+  const questionsWrap=document.getElementById("questions");
+  const timerEl=document.getElementById("timer");
+  const answeredEl=document.getElementById("answered");
+  const bar=document.getElementById("bar");
+  const resultBox=document.getElementById("resultBox");
+  const startBtn=document.getElementById("startBtn");
 
-  const DURATION_SEC = 10 * 60; // 10 دقائق
-  let remaining = DURATION_SEC;
-  let timerId   = null;
-  let started   = false;
-  let submitted = false;
+  const DURATION_SEC=10*60;
+  let remaining=DURATION_SEC,timerId=null,started=false,submitted=false;
 
   function fmt(sec){
-    const m = String(Math.floor(sec/60)).padStart(2,"0");
-    const s = String(sec%60).padStart(2,"0");
+    const m=String(Math.floor(sec/60)).padStart(2,"0");
+    const s=String(sec%60).padStart(2,"0");
     return `${m}:${s}`;
   }
 
   function buildExam(){
-    questionsWrap.innerHTML = EXAM.map(item=>{
-      const opts = item.choices.map((c, idx)=>`
+    questionsWrap.innerHTML=EXAM.map(item=>{
+      const opts=item.choices.map((c,idx)=>`
         <label class="opt">
           <input type="radio" name="q${item.id}" value="${idx}">
           <span>${c}</span>
-        </label>
-      `).join("");
+        </label>`).join("");
       return `
         <div class="card q" data-id="${item.id}" data-ans="${item.ans}">
           <div class="qTitle">
@@ -210,105 +212,81 @@
             <span class="muted">المهارة: ${item.skill}</span>
           </div>
           <div class="opts">${opts}</div>
-        </div>
-      `;
+        </div>`;
     }).join("");
   }
 
   function updateProgress(){
-    const total = EXAM.length;
-    const answered = document.querySelectorAll('input[type="radio"]:checked').length;
-    answeredEl.textContent = `✅ مجاب: ${answered} / ${total}`;
-    const pct = Math.round((answered/total)*100);
-    bar.style.width = pct + "%";
+    const total=EXAM.length;
+    const answered=document.querySelectorAll('input[type="radio"]:checked').length;
+    answeredEl.textContent=`✅ مجاب: ${answered} / ${total}`;
+    bar.style.width=Math.round(answered/total*100)+"%";
   }
 
   function start(){
-    if(started) return;
-    started = true;
+    if(started)return;
+    started=true;
     examArea.classList.remove("locked");
     buildExam();
     updateProgress();
-    timerEl.textContent = "⏱️ الوقت: " + fmt(remaining);
-
-    timerId = setInterval(()=>{
+    timerId=setInterval(()=>{
       remaining--;
-      timerEl.textContent = "⏱️ الوقت: " + fmt(remaining);
-      if(remaining <= 0){
-        clearInterval(timerId);
-        remaining = 0;
-        timerEl.textContent = "⏱️ الوقت: 00:00";
-        submit(true);
-      }
-    }, 1000);
+      timerEl.textContent="⏱️ الوقت: "+fmt(remaining);
+      if(remaining<=0){clearInterval(timerId);submit(true);}
+    },1000);
   }
 
   function submit(auto=false){
-    if(submitted) return;
-    submitted = true;
-    if(timerId) clearInterval(timerId);
+    if(submitted)return;
+    submitted=true;
+    if(timerId)clearInterval(timerId);
 
-    const qs = Array.from(document.querySelectorAll(".q[data-id]"));
-    let score = 0;
-    const total = qs.length;
+    const qs=[...document.querySelectorAll(".q[data-id]")];
+    let score=0,total=qs.length;
 
     qs.forEach(q=>{
-      const id = q.dataset.id;
-      const ans = q.dataset.ans;
-      const chosen = (document.querySelector(`input[name="q${id}"]:checked`) || {}).value;
-      if(String(chosen) === String(ans)) score++;
-      else q.style.outline = "3px solid rgba(220,38,38,.35)";
+      const id=q.dataset.id;
+      const ans=q.dataset.ans;
+      const chosen=(document.querySelector(`input[name="q${id}"]:checked`)||{}).value;
+      if(String(chosen)===String(ans))score++;
+      else q.style.outline="3px solid rgba(220,38,38,.35)";
     });
 
-    const percent = Math.round((score/total)*100);
-    const level =
-      percent >= 90 ? "ممتاز" :
-      percent >= 75 ? "جيد جدًا" :
-      percent >= 60 ? "جيد" : "يحتاج دعم";
+    const percent=Math.round(score/total*100);
+    const level=
+      percent>=90?"ممتاز":
+      percent>=75?"جيد جدًا":
+      percent>=60?"جيد":"يحتاج دعم";
 
-    resultBox.style.display = "block";
-    resultBox.classList.toggle("danger", percent < 60);
-    resultBox.textContent =
-      (auto ? "⏰ انتهى الوقت! " : "✅ تم التسليم. ") +
+    resultBox.style.display="block";
+    resultBox.classList.toggle("danger",percent<60);
+    resultBox.textContent=(auto?"⏰ انتهى الوقت! ":"✅ تم التسليم. ")+
       `النتيجة: ${score} من ${total} (${percent}٪) — المستوى: ${level}`;
 
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
     document.querySelectorAll('input[type="radio"]').forEach(i=>i.disabled=true);
-    document.getElementById("submitBtn").disabled = true;
+    document.getElementById("submitBtn").disabled=true;
   }
 
   function reset(){
-    if(timerId) clearInterval(timerId);
-    remaining = DURATION_SEC;
-    started = false;
-    submitted = false;
-
+    if(timerId)clearInterval(timerId);
+    remaining=DURATION_SEC;started=false;submitted=false;
     examArea.classList.add("locked");
-    questionsWrap.innerHTML = "";
-    resultBox.style.display = "none";
-    bar.style.width = "0%";
-    answeredEl.textContent = "✅ مجاب: 0 / " + EXAM.length;
-    timerEl.textContent = "⏱️ الوقت: " + fmt(remaining);
-    window.scrollTo({top:0,behavior:"smooth"});
+    questionsWrap.innerHTML="";
+    resultBox.style.display="none";
+    bar.style.width="0%";
+    answeredEl.textContent="✅ مجاب: 0 / "+EXAM.length;
   }
 
-  startBtn.addEventListener("click", start);
-
-  examArea.addEventListener("change",(e)=>{
-    if(e.target && e.target.matches('input[type="radio"]')){
-      const q = e.target.closest(".q");
-      if(!q) return;
-      q.querySelectorAll(".opt").forEach(l=>l.classList.remove("selected"));
+  startBtn.addEventListener("click",start);
+  examArea.addEventListener("change",e=>{
+    if(e.target.matches('input[type="radio"]')){
+      e.target.closest(".q").querySelectorAll(".opt").forEach(l=>l.classList.remove("selected"));
       e.target.closest(".opt").classList.add("selected");
       updateProgress();
     }
   });
-
-  document.getElementById("submitBtn").addEventListener("click", ()=>submit(false));
-  document.getElementById("resetBtn").addEventListener("click", reset);
-
-  timerEl.textContent = "⏱️ الوقت: " + fmt(remaining);
+  document.getElementById("submitBtn").addEventListener("click",()=>submit(false));
+  document.getElementById("resetBtn").addEventListener("click",reset);
 </script>
-
 </body>
 </html>
