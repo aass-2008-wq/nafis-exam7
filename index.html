@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <title>محاكي نافس – اختبار 7 (المفردات)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --blue:#0b2d5c; --blue2:#0f3b78; --gold:#d6b25e;
+      --bg:#f4f7fc; --card:#fff; --muted:#6b7a90;
+      --ok:rgba(34,197,94,.12); --okb:rgba(34,197,94,.25);
+      --bad:rgba(220,38,38,.10); --badb:rgba(220,38,38,.22);
+      --sel:rgba(214,178,94,.18); --selb:rgba(214,178,94,.55);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family:"Tajawal",Arial,sans-serif;
+      background:
+        radial-gradient(900px 500px at 80% -10%, rgba(214,178,94,.22), transparent 60%),
+        radial-gradient(800px 500px at 10% 0%, rgba(15,59,120,.18), transparent 55%),
+        var(--bg);
+      color:var(--blue);min-height:100vh;
+    }
+    header{background:#fff;border-bottom:1px solid rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+    .topbar{height:6px;background:linear-gradient(90deg,var(--gold),var(--blue2))}
+    .nav{
+      max-width:1100px;margin:auto;padding:12px 16px;
+      display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap
+    }
+    h1{margin:0;font-size:18px;font-weight:1000}
+    .btn{
+      border:0;cursor:pointer;padding:10px 12px;border-radius:12px;font-weight:1000;
+      font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btnGhost{background:rgba(214,178,94,.12);border:1px solid rgba(214,178,94,.45);color:var(--blue)}
+    .btnPrimary{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff}
+    .wrap{max-width:1100px;margin:auto;padding:16px}
+    .panel{
+      background:var(--card);border-radius:18px;border:1px solid rgba(11,45,92,.10);box-shadow:0 14px 30px rgba(11,45,92,.10);
+      margin-bottom:14px;overflow:hidden
+    }
+    .panelBody{padding:14px 16px}
+    .badges{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+    .badge{
+      display:inline-flex;gap:8px;align-items:center;padding:8px 10px;border-radius:999px;
+      background:rgba(15,59,120,.06);border:1px solid rgba(15,59,120,.12);
+      color:var(--blue);font-weight:1000;font-size:13px
+    }
+    .muted{color:var(--muted);font-weight:900;font-size:13px}
+
+    .progress{height:10px;border-radius:999px;background:rgba(11,45,92,.10);overflow:hidden}
+    .bar{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--blue2))}
+
+    .card{background:var(--card);border-radius:16px;border:1px solid rgba(11,45,92,.10);padding:14px;margin-top:12px}
+    .qTitle{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .opts{margin-top:10px;display:grid;gap:10px}
+    .opt{
+      display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;
+      padding:12px 14px;border:1px solid rgba(11,45,92,.15);border-radius:14px;cursor:pointer;background:#fff;
+      user-select:none;-webkit-user-select:none;touch-action:manipulation;
+    }
+    .opt input{margin-top:4px;transform:scale(1.2)}
+    .opt span{
+      min-width:0;line-height:1.9;font-weight:800;color:#22324a;
+      white-space:normal;word-break:keep-all;overflow-wrap:break-word
+    }
+    .opt.selected{background:var(--sel);border-color:var(--selb)}
+    .locked{opacity:.7;pointer-events:none}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .result{
+      display:none;margin-top:12px;padding:12px;border-radius:14px;background:var(--ok);border:1px solid var(--okb);
+      font-weight:1000
+    }
+    .danger{background:var(--bad)!important;border-color:var(--badb)!important}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="topbar"></div>
+  <div class="nav">
+    <div>
+      <h1>محاكي نافس – اختبار 7 (المفردات)</h1>
+      <div class="muted">أسئلة على المرادفات، الأضداد، الجمع، المفرد، واستخدام الكلمة في السياق</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn btnGhost" href="https://aass-2008-wq.github.io/lughti-nafis/">⬅ رجوع للمنصة</a>
+      <button class="btn btnPrimary" id="startBtn">بدء الاختبار</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="panel">
+    <div class="panelBody">
+      <div class="badges">
+        <div class="badge" id="who">👤 الطالب: —</div>
+        <div class="badge" id="cls">🏫 الشعبة: —</div>
+        <div class="badge" id="timer">⏱️ الوقت: 10:00</div>
+        <div class="badge" id="answered">✅ مجاب: 0 / 15</div>
+      </div>
+      <div class="muted" style="margin-bottom:6px">
+        ركّز على معنى الكلمة في الجملة، ثم اختر المرادف أو الضد أو الجمع الصحيح.
+      </div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+    </div>
+  </section>
+
+  <section class="panel locked" id="examArea">
+    <div class="panelBody">
+      <div id="questions"></div>
+
+      <div class="actions">
+        <button class="btn btnPrimary" id="submitBtn">تسليم الاختبار</button>
+        <button class="btn btnGhost" id="resetBtn" type="button">إعادة المحاولة</button>
+      </div>
+
+      <div class="result" id="resultBox"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // بيانات الطالب من الرابط أو localStorage
+  const params = new URLSearchParams(location.search);
+  const nameFromUrl = params.get("name");
+  const clsFromUrl  = params.get("cls");
+  const saved = JSON.parse(localStorage.getItem("studentData") || "null");
+  const studentName = nameFromUrl || (saved && saved.name) || "—";
+  const studentClass = clsFromUrl || (saved && saved.classroom) || "—";
+
+  document.getElementById("who").textContent = "👤 الطالب: " + studentName;
+  document.getElementById("cls").textContent = "🏫 الشعبة: " + studentClass;
+
+  // أسئلة المفردات – مرادفات، أضداد، جمع، مفرد، استخدام
+  const EXAM = [
+    {id:1, skill:"مفردات – مرادف", q:"ما مرادف كلمة «يُنَظِّم» في جملة: «يُنَظِّم الطالبُ وقتَهُ»؟",
+      choices:["يُبَدِّد","يُرَتِّب","يُهْمِل","يُؤَجِّل"], ans:1},
+    {id:2, skill:"مفردات – ضد", q:"ما ضد كلمة «النَّشِيط»؟",
+      choices:["البارد","الضعيف","الكسول","القوي"], ans:2},
+    {id:3, skill:"مفردات – مرادف", q:"ما مرادف كلمة «يُدَوِّن» في جملة: «يُدَوِّنُ الطالبُ ملاحظاتِه»؟",
+      choices:["يَنْسَى","يَكْتُب","يَمْسَح","يُغْلِق"], ans:1},
+    {id:4, skill:"مفردات – جمع", q:"ما جمع كلمة «مِفْتَاح»؟",
+      choices:["مَفَاتِيح","مَفَاتِح","مَفَاتِيحَان","مُفْتُوح"], ans:0},
+    {id:5, skill:"مفردات – مفرد", q:"ما مفرد كلمة «المَعارِف»؟",
+      choices:["مَعْرُوف","مَعْرِفَة","مُعَرَّف","عَارِف"], ans:1},
+    {id:6, skill:"مفردات – ضد", q:"ما ضد كلمة «يُكَافِئ» في جملة: «يُكَافِئُ المعلمُ الطالبَ المُجْتَهِد»؟",
+      choices:["يُعَاقِب","يُكَسِر","يُبْعِد","يَنْصَح"], ans:0},
+    {id:7, skill:"مفردات – مرادف", q:"ما مرادف كلمة «يَسْتَفِيدُ» في جملة: «يستفيدُ الطالب من التدريب اليومي»؟",
+      choices:["يَخْسَر","يَضِيق","يَنْتَفِع","يَتَأَخَّر"], ans:2},
+    {id:8, skill:"مفردات – ضد", q:"ما ضد كلمة «يُقَرِّب»؟",
+      choices:["يَسْحَب","يُبْعِد","يَدْفَع","يَحْفِر"], ans:1},
+    {id:9, skill:"مفردات – استخدام في السياق", q:"أي جملة يستخدم فيها لفظ «ثَمَرَة» استخدامًا مجازيًا (غير حقيقي)؟",
+      choices:[
+        "قَطَفَ الفلّاحُ ثَمَرَةَ التُّفَّاح من الشجرة.",
+        "تَذَوَّقْتُ ثَمَرَةَ الرُّمَّانِ في الحديقة.",
+        "التفوقُ ثَمَرَةُ الجِدِّ والاجتهاد.",
+        "سَقَى المزارعُ ثَمَرَةَ النَّخْلِ."
+      ], ans:2},
+    {id:10, skill:"مفردات – مرادف", q:"ما مرادف كلمة «يُشَجِّع» في جملة: «يُشَجِّعُ المعلمُ طلابَهُ على القراءة»؟",
+      choices:["يَمْنَع","يَحُثُّ","يَنْسَى","يُغْلِق"], ans:1},
+    {id:11, skill:"مفردات – ضد", q:"ما ضد كلمة «قَوِيّة» في جملة: «لديه حُجَّةٌ قوية»؟",
+      choices:["صَادِقَة","ضَعِيفَة","مُهِمَّة","قَدِيمَة"], ans:1},
+    {id:12, skill:"مفردات – جمع", q:"ما جمع كلمة «طالب»؟",
+      choices:["طَالِبُون","طَالِبَات","طُلَّاب","طَالِبِين"], ans:2},
+    {id:13, skill:"مفردات – اختيار الأنسب", q:"اختر الكلمة الأنسب مكان الفراغ: «القراءةُ _____ العقولَ بالمعرفة.»",
+      choices:["تُغَذِّي","تَكْسِر","تُتْعِب","تُغْلِق"], ans:0},
+    {id:14, skill:"مفردات – مرادف", q:"ما مرادف كلمة «يُرَتِّب» في جملة: «يرتبُ المعلمُ أوراقَ الإجابات»؟",
+      choices:["يَرْمِي","يَنْثُر","يُنَظِّم","يَطْوِي"], ans:2},
+    {id:15, skill:"مفردات – ضد", q:"ما ضد كلمة «التَّقْصِير»؟",
+      choices:["الإِهْمَال","النَّشاط","الالتزامُ والإتْقَان","السُّرْعَة"], ans:2}
+  ];
+
+  const examArea   = document.getElementById("examArea");
+  const questionsWrap = document.getElementById("questions");
+  const timerEl    = document.getElementById("timer");
+  const answeredEl = document.getElementById("answered");
+  const bar        = document.getElementById("bar");
+  const resultBox  = document.getElementById("resultBox");
+  const startBtn   = document.getElementById("startBtn");
+
+  const DURATION_SEC = 10 * 60; // 10 دقائق
+  let remaining = DURATION_SEC;
+  let timerId   = null;
+  let started   = false;
+  let submitted = false;
+
+  function fmt(sec){
+    const m = String(Math.floor(sec/60)).padStart(2,"0");
+    const s = String(sec%60).padStart(2,"0");
+    return `${m}:${s}`;
+  }
+
+  function buildExam(){
+    questionsWrap.innerHTML = EXAM.map(item=>{
+      const opts = item.choices.map((c, idx)=>`
+        <label class="opt">
+          <input type="radio" name="q${item.id}" value="${idx}">
+          <span>${c}</span>
+        </label>
+      `).join("");
+      return `
+        <div class="card q" data-id="${item.id}" data-ans="${item.ans}">
+          <div class="qTitle">
+            <strong>س${item.id}: ${item.q}</strong>
+            <span class="muted">المهارة: ${item.skill}</span>
+          </div>
+          <div class="opts">${opts}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function updateProgress(){
+    const total = EXAM.length;
+    const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+    answeredEl.textContent = `✅ مجاب: ${answered} / ${total}`;
+    const pct = Math.round((answered/total)*100);
+    bar.style.width = pct + "%";
+  }
+
+  function start(){
+    if(started) return;
+    started = true;
+    examArea.classList.remove("locked");
+    buildExam();
+    updateProgress();
+    timerEl.textContent = "⏱️ الوقت: " + fmt(remaining);
+
+    timerId = setInterval(()=>{
+      remaining--;
+      timerEl.textContent = "⏱️ الوقت: " + fmt(remaining);
+      if(remaining <= 0){
+        clearInterval(timerId);
+        remaining = 0;
+        timerEl.textContent = "⏱️ الوقت: 00:00";
+        submit(true);
+      }
+    }, 1000);
+  }
+
+  function submit(auto=false){
+    if(submitted) return;
+    submitted = true;
+    if(timerId) clearInterval(timerId);
+
+    const qs = Array.from(document.querySelectorAll(".q[data-id]"));
+    let score = 0;
+    const total = qs.length;
+
+    qs.forEach(q=>{
+      const id = q.dataset.id;
+      const ans = q.dataset.ans;
+      const chosen = (document.querySelector(`input[name="q${id}"]:checked`) || {}).value;
+      if(String(chosen) === String(ans)) score++;
+      else q.style.outline = "3px solid rgba(220,38,38,.35)";
+    });
+
+    const percent = Math.round((score/total)*100);
+    const level =
+      percent >= 90 ? "ممتاز" :
+      percent >= 75 ? "جيد جدًا" :
+      percent >= 60 ? "جيد" : "يحتاج دعم";
+
+    resultBox.style.display = "block";
+    resultBox.classList.toggle("danger", percent < 60);
+    resultBox.textContent =
+      (auto ? "⏰ انتهى الوقت! " : "✅ تم التسليم. ") +
+      `النتيجة: ${score} من ${total} (${percent}٪) — المستوى: ${level}`;
+
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    document.querySelectorAll('input[type="radio"]').forEach(i=>i.disabled=true);
+    document.getElementById("submitBtn").disabled = true;
+  }
+
+  function reset(){
+    if(timerId) clearInterval(timerId);
+    remaining = DURATION_SEC;
+    started = false;
+    submitted = false;
+
+    examArea.classList.add("locked");
+    questionsWrap.innerHTML = "";
+    resultBox.style.display = "none";
+    bar.style.width = "0%";
+    answeredEl.textContent = "✅ مجاب: 0 / " + EXAM.length;
+    timerEl.textContent = "⏱️ الوقت: " + fmt(remaining);
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  startBtn.addEventListener("click", start);
+
+  examArea.addEventListener("change",(e)=>{
+    if(e.target && e.target.matches('input[type="radio"]')){
+      const q = e.target.closest(".q");
+      if(!q) return;
+      q.querySelectorAll(".opt").forEach(l=>l.classList.remove("selected"));
+      e.target.closest(".opt").classList.add("selected");
+      updateProgress();
+    }
+  });
+
+  document.getElementById("submitBtn").addEventListener("click", ()=>submit(false));
+  document.getElementById("resetBtn").addEventListener("click", reset);
+
+  timerEl.textContent = "⏱️ الوقت: " + fmt(remaining);
+</script>
+
+</body>
+</html>
