@@ -36,6 +36,8 @@
     }
     .btnGhost{background:rgba(214,178,94,.12);border:1px solid rgba(214,178,94,.45);color:var(--blue)}
     .btnPrimary{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff}
+    .btn:disabled{opacity:.6;cursor:default}
+
     .wrap{max-width:1100px;margin:auto;padding:16px}
     .panel{
       background:var(--card);border-radius:18px;border:1px solid rgba(11,45,92,.10);box-shadow:0 14px 30px rgba(11,45,92,.10);
@@ -97,8 +99,8 @@
   <section class="panel">
     <div class="panelBody">
       <div class="badges">
-        <div class="badge" id="who">👤 الطالب: —</div>
-        <div class="badge" id="cls">🏫 الشعبة: —</div>
+        <div class="badge">👤 الطالب: <span id="studentName">—</span></div>
+        <div class="badge">🏫 الفصل: <span id="studentClass">—</span></div>
         <div class="badge" id="timer">⏱️ الوقت: 10:00</div>
         <div class="badge" id="answered">✅ مجاب: 0 / 15</div>
       </div>
@@ -116,6 +118,7 @@
       <div class="actions">
         <button class="btn btnPrimary" id="submitBtn">تسليم الاختبار</button>
         <button class="btn btnGhost" id="resetBtn" type="button">إعادة المحاولة</button>
+        <button class="btn btnGhost" id="sendBtn" type="button" onclick="sendScore()" disabled>إرسال النتيجة للمعلم</button>
       </div>
 
       <div class="result" id="resultBox"></div>
@@ -125,18 +128,36 @@
 </main>
 
 <script>
-  const params = new URLSearchParams(location.search);
-  const nameFromUrl = params.get("name");
-  const clsFromUrl  = params.get("cls");
-  const saved = JSON.parse(localStorage.getItem("studentData") || "null");
-  const studentName = nameFromUrl || (saved && saved.name) || "—";
-  const studentClass = clsFromUrl || (saved && saved.classroom) || "—";
+  /* --------- جلب اسم الطالب والفصل من المنصة / الرابط --------- */
+  (function loadStudentInfo(){
+    let name = "";
+    let cls  = "";
 
-  document.getElementById("who").textContent = "👤 الطالب: " + studentName;
-  document.getElementById("cls").textContent = "🏫 الشعبة: " + studentClass;
+    try {
+      const saved = JSON.parse(localStorage.getItem("studentData") || "null");
+      if (saved) {
+        name = saved.name || "";
+        cls  = saved.classroom || "";
+      }
+    } catch(e){}
+
+    if (!name) { name = localStorage.getItem("studentName") || ""; }
+    if (!cls)  { cls  = localStorage.getItem("studentClass") || ""; }
+
+    const params = new URLSearchParams(location.search);
+    const nameFromUrl = params.get("name");
+    const clsFromUrl  = params.get("cls");
+    if (nameFromUrl) name = nameFromUrl;
+    if (clsFromUrl)  cls  = clsFromUrl;
+
+    const nameEl  = document.getElementById("studentName");
+    const classEl = document.getElementById("studentClass");
+    if (nameEl)  nameEl.textContent  = name || "—";
+    if (classEl) classEl.textContent = cls  || "—";
+  })();
 
   // =========================
-  // 💡 مصفوفة الأسئلة بعد التصحيح
+  // 💡 مصفوفة الأسئلة (بعد التصحيح)
   // =========================
   const EXAM = [
     {id:1, skill:"مرادف", q:"ما مرادف كلمة «يُنَظِّم» في جملة: «يُنَظِّم الطالبُ وقتَهُ»؟",
@@ -149,10 +170,8 @@
       choices:["مَفَاتِيح","مَفَاتِح","مَفَاتِيحَان","مُفْتُوح"], ans:0},
     {id:5, skill:"مفرد", q:"ما مفرد كلمة «المعارف»؟",
       choices:["معروف","معرفة","معرّف","عارف"], ans:1},
-
     {id:6, skill:"ضد", q:"ما ضد كلمة «يُكَافِئ»؟",
       choices:["يُعَاقِب","يُكَسِر","يُبْعِد","يَنْصَح"], ans:0},
-
     {id:7, skill:"مرادف", q:"ما مرادف كلمة «يستفيد»؟",
       choices:["يخسر","يضيق","ينتفع","يتأخر"], ans:2},
     {id:8, skill:"ضد", q:"ما ضد كلمة «يُقَرِّب»؟",
@@ -164,13 +183,10 @@
         "التفوق ثمرة الجد والاجتهاد.",
         "سقى ثمرة النخل."
       ], ans:2},
-
     {id:10, skill:"مرادف", q:"مرادف «يشجع»؟",
       choices:["يمنع","يحُثّ","ينسى","يغلق"], ans:1},
-
     {id:11, skill:"ضد", q:"ضد كلمة «قوية» في جملة «حجة قوية»؟",
       choices:["صادقة","ضعيفة","مهمة","قديمة"], ans:1},
-
     {id:12, skill:"جمع", q:"جمع كلمة «طالب»؟",
       choices:["طالبون","طالبات","طُلّاب","طالبين"], ans:2},
     {id:13, skill:"اختيار الأنسب", q:"القراءةُ _____ العقولَ بالمعرفة.",
@@ -181,26 +197,30 @@
       choices:["الإهمال","النشاط","الالتزام والإتقان","السرعة"], ans:2}
   ];
 
-  const examArea=document.getElementById("examArea");
-  const questionsWrap=document.getElementById("questions");
-  const timerEl=document.getElementById("timer");
-  const answeredEl=document.getElementById("answered");
-  const bar=document.getElementById("bar");
-  const resultBox=document.getElementById("resultBox");
-  const startBtn=document.getElementById("startBtn");
+  const examArea   = document.getElementById("examArea");
+  const questionsWrap = document.getElementById("questions");
+  const timerEl    = document.getElementById("timer");
+  const answeredEl = document.getElementById("answered");
+  const bar        = document.getElementById("bar");
+  const resultBox  = document.getElementById("resultBox");
+  const startBtn   = document.getElementById("startBtn");
+  const submitBtn  = document.getElementById("submitBtn");
+  const resetBtn   = document.getElementById("resetBtn");
+  const sendBtn    = document.getElementById("sendBtn");
 
-  const DURATION_SEC=10*60;
-  let remaining=DURATION_SEC,timerId=null,started=false,submitted=false;
+  const DURATION_SEC = 10 * 60;
+  let remaining = DURATION_SEC, timerId = null, started = false, submitted = false;
+  let lastScore = null; // النسبة المئوية من 100
 
   function fmt(sec){
-    const m=String(Math.floor(sec/60)).padStart(2,"0");
-    const s=String(sec%60).padStart(2,"0");
+    const m = String(Math.floor(sec/60)).padStart(2,"0");
+    const s = String(sec%60).padStart(2,"0");
     return `${m}:${s}`;
   }
 
   function buildExam(){
-    questionsWrap.innerHTML=EXAM.map(item=>{
-      const opts=item.choices.map((c,idx)=>`
+    questionsWrap.innerHTML = EXAM.map(item=>{
+      const opts = item.choices.map((c,idx)=>`
         <label class="opt">
           <input type="radio" name="q${item.id}" value="${idx}">
           <span>${c}</span>
@@ -217,76 +237,162 @@
   }
 
   function updateProgress(){
-    const total=EXAM.length;
-    const answered=document.querySelectorAll('input[type="radio"]:checked').length;
-    answeredEl.textContent=`✅ مجاب: ${answered} / ${total}`;
-    bar.style.width=Math.round(answered/total*100)+"%";
+    const total = EXAM.length;
+    const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+    answeredEl.textContent = `✅ مجاب: ${answered} / ${total}`;
+    bar.style.width = Math.round(answered/total*100) + "%";
   }
 
   function start(){
-    if(started)return;
-    started=true;
+    if(started) return;
+    started = true;
     examArea.classList.remove("locked");
     buildExam();
     updateProgress();
-    timerId=setInterval(()=>{
+    timerEl.textContent = "⏱️ الوقت: " + fmt(remaining);
+
+    timerId = setInterval(()=>{
       remaining--;
-      timerEl.textContent="⏱️ الوقت: "+fmt(remaining);
-      if(remaining<=0){clearInterval(timerId);submit(true);}
-    },1000);
+      timerEl.textContent = "⏱️ الوقت: " + fmt(remaining);
+      if(remaining <= 0){
+        clearInterval(timerId);
+        submit(true);
+      }
+    }, 1000);
   }
 
   function submit(auto=false){
-    if(submitted)return;
-    submitted=true;
-    if(timerId)clearInterval(timerId);
+    if(submitted) return;
+    submitted = true;
+    if(timerId) clearInterval(timerId);
 
-    const qs=[...document.querySelectorAll(".q[data-id]")];
-    let score=0,total=qs.length;
+    const qs = [...document.querySelectorAll(".q[data-id]")];
+    let score = 0, total = qs.length;
 
     qs.forEach(q=>{
-      const id=q.dataset.id;
-      const ans=q.dataset.ans;
-      const chosen=(document.querySelector(`input[name="q${id}"]:checked`)||{}).value;
-      if(String(chosen)===String(ans))score++;
-      else q.style.outline="3px solid rgba(220,38,38,.35)";
+      const id = q.dataset.id;
+      const ans = q.dataset.ans;
+      const chosen = (document.querySelector(`input[name="q${id}"]:checked`) || {}).value;
+      if(String(chosen) === String(ans)) score++;
+      else q.style.outline = "3px solid rgba(220,38,38,.35)";
     });
 
-    const percent=Math.round(score/total*100);
-    const level=
-      percent>=90?"ممتاز":
-      percent>=75?"جيد جدًا":
-      percent>=60?"جيد":"يحتاج دعم";
+    const percent = Math.round(score/total*100);
+    lastScore = percent;
 
-    resultBox.style.display="block";
-    resultBox.classList.toggle("danger",percent<60);
-    resultBox.textContent=(auto?"⏰ انتهى الوقت! ":"✅ تم التسليم. ")+
+    const level =
+      percent >= 90 ? "ممتاز" :
+      percent >= 75 ? "جيد جدًا" :
+      percent >= 60 ? "جيد" : "يحتاج دعم";
+
+    resultBox.style.display = "block";
+    resultBox.classList.toggle("danger", percent < 60);
+    resultBox.textContent =
+      (auto ? "⏰ انتهى الوقت! " : "✅ تم التسليم. ") +
       `النتيجة: ${score} من ${total} (${percent}٪) — المستوى: ${level}`;
 
-    document.querySelectorAll('input[type="radio"]').forEach(i=>i.disabled=true);
-    document.getElementById("submitBtn").disabled=true;
+    document.querySelectorAll('input[type="radio"]').forEach(i=>i.disabled = true);
+    submitBtn.disabled = true;
+
+    if (sendBtn && sendBtn.dataset.sent !== "true") {
+      sendBtn.disabled = false;
+    }
   }
 
   function reset(){
-    if(timerId)clearInterval(timerId);
-    remaining=DURATION_SEC;started=false;submitted=false;
+    if(timerId) clearInterval(timerId);
+    remaining = DURATION_SEC;
+    started   = false;
+    submitted = false;
+    lastScore = null;
+
     examArea.classList.add("locked");
-    questionsWrap.innerHTML="";
-    resultBox.style.display="none";
-    bar.style.width="0%";
-    answeredEl.textContent="✅ مجاب: 0 / "+EXAM.length;
+    questionsWrap.innerHTML = "";
+    resultBox.style.display = "none";
+    bar.style.width = "0%";
+    answeredEl.textContent = "✅ مجاب: 0 / " + EXAM.length;
+    timerEl.textContent = "⏱️ الوقت: " + fmt(remaining);
+
+    if (sendBtn) {
+      sendBtn.disabled = true;
+      sendBtn.dataset.sent = "false";
+      sendBtn.textContent = "إرسال النتيجة للمعلم";
+    }
   }
 
-  startBtn.addEventListener("click",start);
-  examArea.addEventListener("change",e=>{
+  startBtn.addEventListener("click", start);
+
+  examArea.addEventListener("change", e=>{
     if(e.target.matches('input[type="radio"]')){
       e.target.closest(".q").querySelectorAll(".opt").forEach(l=>l.classList.remove("selected"));
       e.target.closest(".opt").classList.add("selected");
       updateProgress();
     }
   });
-  document.getElementById("submitBtn").addEventListener("click",()=>submit(false));
-  document.getElementById("resetBtn").addEventListener("click",reset);
+
+  document.getElementById("submitBtn").addEventListener("click", ()=>submit(false));
+  document.getElementById("resetBtn").addEventListener("click", reset);
+
+  timerEl.textContent = "⏱️ الوقت: " + fmt(remaining);
+
+  /* --------- ربط Google Sheets عبر Apps Script --------- */
+
+  const WEB_APP_URL =
+    "https://script.google.com/macros/s/AKfycbyHVg4Ozz5mD24xw6M7BKh_lTMObtfstWSFIfn8vRLZDQRn2pLp64zKhqRNjsG3OEth/exec";
+
+  const examNumber = 7; // رقم هذا الاختبار في الجدول
+
+  function sendScore() {
+    if (lastScore === null) {
+      alert("رجاءً سلّم الاختبار أولًا ليتم حساب الدرجة، ثم أرسل النتيجة.");
+      return;
+    }
+
+    const nameEl  = document.getElementById("studentName");
+    const classEl = document.getElementById("studentClass");
+    let name = nameEl  ? nameEl.textContent.trim()  : "";
+    let cls  = classEl ? classEl.textContent.trim() : "";
+
+    if (!name || name === "—" || !cls || cls === "—") {
+      alert("⚠️ يرجى العودة للمنصة أولًا وتعبئة اسم الطالب والفصل ثم دخول الاختبار من المنصة.");
+      return;
+    }
+
+    if (!sendBtn) return;
+
+    if (sendBtn.dataset.sent === "true") {
+      alert("✅ تم إرسال النتيجة مسبقًا، ولا حاجة للإرسال مرة أخرى.");
+      return;
+    }
+
+    sendBtn.disabled = true;
+    sendBtn.textContent = "جاري إرسال النتيجة...";
+
+    const formData = new FormData();
+    formData.append("name", name);
+    formData.append("classroom", cls);
+    formData.append("exam", String(examNumber));
+    formData.append("score", String(lastScore));
+
+    fetch(WEB_APP_URL, {
+      method: "POST",
+      body: formData,
+      mode: "no-cors"
+    }).catch(() => {
+      alert("❌ حدث خطأ أثناء إرسال النتيجة، حاول مرة أخرى.");
+      sendBtn.textContent = "إرسال النتيجة للمعلم";
+      sendBtn.disabled = false;
+      return;
+    });
+
+    setTimeout(() => {
+      alert("✅ تم إرسال النتيجة للمعلم وتسجيلها في الجدول.");
+      sendBtn.textContent = "تم إرسال النتيجة ✅";
+      sendBtn.dataset.sent = "true";
+      sendBtn.disabled = true;
+    }, 500);
+  }
 </script>
+
 </body>
 </html>
